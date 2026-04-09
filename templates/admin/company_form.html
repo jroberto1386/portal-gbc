@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('admin_companies') }}">Empresas</a>
+  <i data-feather="chevron-right"></i>
+  {{ title }}
+</div>
+
+<div class="card" style="max-width:520px;">
+  <div class="card-header">
+    <span class="card-title">{{ title }}</span>
+  </div>
+  <div class="card-body">
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-group">
+        {{ form.name.label(class='form-label') }}
+        {{ form.name(class='form-control', placeholder='Empresa Ejemplo S.A. de C.V.') }}
+        {% for e in form.name.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.rfc.label(class='form-label') }}
+        {{ form.rfc(class='form-control', placeholder='EJE010101AB1', maxlength='13') }}
+        {% for e in form.rfc.errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="form-group form-check">
+        {{ form.is_active(class='form-check-input') }}
+        {{ form.is_active.label(class='form-check-label') }}
+      </div>
+      <div style="display:flex; gap:10px; margin-top:8px;">
+        <button type="submit" class="btn btn-primary">
+          <i data-feather="save"></i> Guardar
+        </button>
+        <a href="{{ url_for('admin_companies') }}" class="btn btn-outline">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Acceso denegado{% endblock %}
+{% block page_title %}Error 403{% endblock %}
+{% block content %}
+<div class="empty-state" style="padding:80px 24px;">
+  <i data-feather="lock" style="width:48px;height:48px;color:var(--danger);margin-bottom:16px;"></i>
+  <h2 style="font-family:'Outfit',sans-serif;color:var(--blue-dark);margin-bottom:8px;">Acceso denegado</h2>
+  <p>No tienes permisos para acceder a esta sección.</p>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="margin-top:20px;">Volver al dashboard</a>
+</div>
+{% endblock %}

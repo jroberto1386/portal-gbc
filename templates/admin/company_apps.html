@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Apps — {{ company.name }}{% endblock %}
+{% block page_title %}Apps de {{ company.name }}{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('admin_apps_new', cid=company.id) }}" class="btn btn-primary btn-sm">
+    <i data-feather="plus"></i> Nueva app
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('admin_companies') }}">Empresas</a>
+  <i data-feather="chevron-right"></i>
+  {{ company.name }}
+  <i data-feather="chevron-right"></i>
+  Apps
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Apps registradas</span>
+    <span style="font-size:12px; color:var(--gray-text);">{{ company.apps|length }} registros</span>
+  </div>
+  {% if company.apps %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ícono</th>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th>URL</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in company.apps %}
+        <tr>
+          <td>
+            <div style="width:30px;height:30px;background:var(--blue-pale);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--blue-light);">
+              <i data-feather="{{ app.icon or 'grid' }}" style="width:14px;height:14px;"></i>
+            </div>
+          </td>
+          <td style="font-weight:600;">{{ app.name }}</td>
+          <td style="color:var(--gray-text); font-size:12.5px; max-width:200px;">{{ app.description or '—' }}</td>
+          <td>
+            <a href="{{ app.url }}" target="_blank" style="font-size:12px; font-family:monospace; color:var(--blue-light);">
+              {{ app.url[:40] }}{% if app.url|length > 40 %}…{% endif %}
+            </a>
+          </td>
+          <td>
+            {% if app.is_active %}
+              <span class="badge badge-success">Activa</span>
+            {% else %}
+              <span class="badge badge-danger">Inactiva</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <a href="{{ url_for('admin_apps_edit', aid=app.id) }}" class="btn btn-outline btn-sm btn-icon" title="Editar">
+                <i data-feather="edit-2"></i>
+              </a>
+              <form method="POST" action="{{ url_for('admin_apps_delete', aid=app.id) }}"
+                    onsubmit="return confirm('¿Eliminar app {{ app.name }}?');" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Eliminar">
+                  <i data-feather="trash-2"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i data-feather="grid"></i>
+    <p>No hay apps registradas para esta empresa.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

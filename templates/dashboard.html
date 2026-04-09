@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats row (solo admin) -->
+{% if current_user.role == 'admin' %}
+{% set total_companies = companies|length %}
+{% set total_apps = companies|sum(attribute='active_apps')|list|length %}
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-icon blue"><i data-feather="briefcase"></i></div>
+    <div>
+      <div class="stat-val">{{ companies|length }}</div>
+      <div class="stat-label">Empresas activas</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon dark"><i data-feather="grid"></i></div>
+    <div>
+      <div class="stat-val">{{ companies|sum(attribute='active_apps')|list|length if companies else 0 }}</div>
+      <div class="stat-label">Apps disponibles</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Empresas -->
+{% if companies %}
+<div class="companies-grid">
+  {% for company in companies %}
+  <div class="company-card">
+    <div class="company-card-header">
+      <div class="company-rfc">{{ company.rfc }}</div>
+      <div class="company-name">{{ company.name }}</div>
+    </div>
+    <div class="company-card-body">
+      {% set apps = company.active_apps %}
+      <div class="apps-count">
+        <i data-feather="layers"></i>
+        {{ apps|length }} app{{ 's' if apps|length != 1 else '' }} disponible{{ 's' if apps|length != 1 else '' }}
+      </div>
+      {% if apps %}
+      <div class="app-list">
+        {% for app in apps %}
+        <a href="{{ app.url }}" target="_blank" rel="noopener" class="app-item">
+          <div class="app-icon">
+            <i data-feather="{{ app.icon or 'grid' }}"></i>
+          </div>
+          <div class="app-info">
+            <div class="app-name">{{ app.name }}</div>
+            {% if app.description %}
+            <div class="app-desc">{{ app.description }}</div>
+            {% endif %}
+          </div>
+          <div class="app-arrow"><i data-feather="external-link"></i></div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div style="font-size:12.5px; color:var(--gray-text); text-align:center; padding:12px 0;">
+        Sin apps asignadas aún
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <i data-feather="inbox"></i>
+  <p>No tienes empresas asignadas. Contacta al administrador.</p>
+</div>
+{% endif %}
+{% endblock %}
