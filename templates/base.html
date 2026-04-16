@@ -29,10 +29,10 @@
 
     {% if current_user.role == 'admin' %}
     <div class="nav-section-label">Administración</div>
-    <a href="{{ url_for('admin_users') }}" class="nav-link {% if 'admin_user' in request.endpoint %}active{% endif %}">
+    <a href="{{ url_for('admin_users') }}" class="nav-link {% if request.endpoint and 'admin_user' in request.endpoint %}active{% endif %}">
       <i data-feather="users"></i> Usuarios
     </a>
-    <a href="{{ url_for('admin_companies') }}" class="nav-link {% if 'admin_compan' in request.endpoint or 'admin_app' in request.endpoint %}active{% endif %}">
+    <a href="{{ url_for('admin_companies') }}" class="nav-link {% if request.endpoint and ('admin_compan' in request.endpoint or 'admin_app' in request.endpoint) %}active{% endif %}">
       <i data-feather="briefcase"></i> Empresas & Apps
     </a>
     {% endif %}
