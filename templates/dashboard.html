@@ -5,8 +5,10 @@
 {% block content %}
 <!-- Stats row (solo admin) -->
 {% if current_user.role == 'admin' %}
-{% set total_companies = companies|length %}
-{% set total_apps = companies|sum(attribute='active_apps')|list|length %}
+{% set total_apps = namespace(count=0) %}
+{% for company in companies %}
+  {% set total_apps.count = total_apps.count + company.active_apps|length %}
+{% endfor %}
 <div class="stats-row">
   <div class="stat-card">
     <div class="stat-icon blue"><i data-feather="briefcase"></i></div>
@@ -18,7 +20,7 @@
   <div class="stat-card">
     <div class="stat-icon dark"><i data-feather="grid"></i></div>
     <div>
-      <div class="stat-val">{{ companies|sum(attribute='active_apps')|list|length if companies else 0 }}</div>
+      <div class="stat-val">{{ total_apps.count }}</div>
       <div class="stat-label">Apps disponibles</div>
     </div>
   </div>
