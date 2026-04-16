@@ -12,12 +12,13 @@ _db_url = os.environ.get('DATABASE_URL', 'sqlite:///portal_gbc.db')
 # Render entrega 'postgres://' — SQLAlchemy 2.x requiere 'postgresql://'
 if _db_url.startswith('postgres://'):
     _db_url = _db_url.replace('postgres://', 'postgresql://', 1)
-# Render PostgreSQL Free requiere SSL
-if _db_url.startswith('postgresql://'):
-    _db_url = _db_url + ('&' if '?' in _db_url else '?') + 'sslmode=require'
+
+# FIX: NO agregar sslmode a la URL — solo va en connect_args para evitar conflicto doble SSL
+is_postgres = _db_url.startswith('postgresql://')
+
 app.config['SQLALCHEMY_DATABASE_URI'] = _db_url
 app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
-    'connect_args': {'sslmode': 'require'} if _db_url.startswith('postgresql://') else {},
+    'connect_args': {'sslmode': 'require'} if is_postgres else {},
     'pool_pre_ping': True,       # testea la conexión antes de usarla
     'pool_recycle': 280,         # recicla conexiones cada 280s (Render las mata a los 300s)
     'pool_size': 3,
