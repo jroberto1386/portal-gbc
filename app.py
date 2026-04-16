@@ -1,5 +1,6 @@
 from flask import Flask, render_template, redirect, url_for, flash, request, abort
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from flask_wtf.csrf import generate_csrf
 from models import db, User, Company, App, UserCompany
 from forms import LoginForm, UserForm, CompanyForm, AppForm
 import os
@@ -9,18 +10,16 @@ app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key-change-i
 
 # ── Configuración de base de datos ──
 _db_url = os.environ.get('DATABASE_URL', 'sqlite:///portal_gbc.db')
-# Render entrega 'postgres://' — SQLAlchemy 2.x requiere 'postgresql://'
 if _db_url.startswith('postgres://'):
     _db_url = _db_url.replace('postgres://', 'postgresql://', 1)
 
-# FIX: NO agregar sslmode a la URL — solo va en connect_args para evitar conflicto doble SSL
 is_postgres = _db_url.startswith('postgresql://')
 
 app.config['SQLALCHEMY_DATABASE_URI'] = _db_url
 app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
     'connect_args': {'sslmode': 'require'} if is_postgres else {},
-    'pool_pre_ping': True,       # testea la conexión antes de usarla
-    'pool_recycle': 280,         # recicla conexiones cada 280s (Render las mata a los 300s)
+    'pool_pre_ping': True,
+    'pool_recycle': 280,
     'pool_size': 3,
     'max_overflow': 2,
     'pool_timeout': 20,
@@ -28,6 +27,11 @@ app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
+
+# ── csrf_token disponible en TODOS los templates ──
+@app.context_processor
+def inject_csrf():
+    return dict(csrf_token=generate_csrf)
 
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
@@ -38,7 +42,6 @@ login_manager.login_message_category = 'info'
 def load_user(user_id):
     return db.session.get(User, int(user_id))
 
-# Auto-crear tablas si no existen (útil en Render Free al primer boot)
 with app.app_context():
     db.create_all()
 
@@ -143,10 +146,8 @@ def admin_user_companies(uid):
     assigned_ids = {uc.company_id for uc in user.company_access}
     if request.method == 'POST':
         selected = set(map(int, request.form.getlist('company_ids')))
-        # Agregar nuevos
         for cid in selected - assigned_ids:
             db.session.add(UserCompany(user_id=uid, company_id=cid))
-        # Quitar eliminados
         for uc in user.company_access:
             if uc.company_id not in selected:
                 db.session.delete(uc)
@@ -265,9 +266,8 @@ def admin_apps_delete(aid):
     flash('App eliminada.', 'success')
     return redirect(url_for('admin_company_apps', cid=cid))
 
-
 # ──────────────────────────────────────────
-# SETUP INICIAL (solo si no hay usuarios)
+# SETUP INICIAL
 # ──────────────────────────────────────────
 @app.route('/setup', methods=['GET', 'POST'])
 def setup():
@@ -300,7 +300,6 @@ def setup():
         flash('Setup completado. Login: roberto@gbcconsulting.mx / GBC2025!', 'success')
         return redirect(url_for('login'))
 
-    from flask_wtf.csrf import generate_csrf
     csrf_token = generate_csrf()
     return (
         "<!DOCTYPE html><html lang=es><head><meta charset=UTF-8>"
